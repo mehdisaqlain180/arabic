@@ -1,0 +1,16 @@
+{
+  "name": "gravity-games",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gravity Games — Play Free Online HTML5 Browser Games",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node scripts/generate-hubs.mjs && node --check server.js && node --check hub-builder.js",
+    "lint": "node --check server.js && node --check hub-builder.js && node --check app-core.js && node --check play.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

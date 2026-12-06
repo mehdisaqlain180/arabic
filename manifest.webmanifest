@@ -1,0 +1,25 @@
+{
+  "name": "ألعاب جرافيتي — ألعاب متصفح HTML5 مجانية",
+  "short_name": "ألعاب جرافيتي",
+  "description": "العب 26 لعبة متصفح HTML5 مجانية وفورية على الهاتف والكمبيوتر دون تنزيل أو تسجيل دخول.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E1016",
+  "theme_color": "#0E1016",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,2487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TerraShift.io — Neon Territory Arcade</title>
+  <meta name="description" content="Fast-paced neon arcade territory-capture game with smooth 60fps canvas rendering, flood-fill capture mechanics, smart AI opponents, and synthesized Web Audio." />
+  <meta property="og:title" content="TerraShift.io — Neon Territory Arcade" />
+  <meta property="og:description" content="Claim territory, slice enemy trails, and conquer the neon grid." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>:root{--bg-arena:#0e1016;--surface:#141722e0;--surface-solid:#141722;--surface-elevated:#1b1f2e;--border-hairline:#ffffff1a;--accent-violet:#7357ff;--accent-violet-hover:#866dff;--accent-lime:#b8ff36;--accent-danger:#ff3b5c;--text-primary:#f3f5fa;--text-secondary:#98a0ba;--text-muted:#67708c;--font-sans:"Plus Jakarta Sans", "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif;--font-mono:"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace}*,:before,:after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{background-color:var(--bg-arena);width:100%;height:100%;color:var(--text-primary);font-family:var(--font-sans);touch-action:none;-webkit-user-select:none;user-select:none;margin:0;padding:0;overflow:hidden}#gameCanvas{width:100%;height:100%;display:block;position:fixed;inset:0}.tabular{font-family:var(--font-mono);font-variant-numeric:tabular-nums}#hud{pointer-events:none;z-index:10;display:none;position:fixed;inset:0}#hud.active{display:block}.hud-panel{background:var(--surface);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-hairline);border-radius:12px;box-shadow:0 12px 32px #00000073}.hud-top-left{top:max(14px, env(safe-area-inset-top));left:max(14px, env(safe-area-inset-left));pointer-events:auto;align-items:center;gap:12px;display:flex;position:absolute}.stat-strip{align-items:center;gap:16px;padding:10px 16px;display:flex}.stat-item{flex-direction:column;gap:2px;display:flex}.stat-label{letter-spacing:.04em;color:var(--text-secondary);font-size:11px;font-weight:600}.stat-value{color:var(--text-primary);font-size:18px;font-weight:700;line-height:1.1}.stat-value.highlight{color:var(--accent-lime)}.hud-actions{align-items:center;gap:8px;display:flex}.icon-btn{border:1px solid var(--border-hairline);background:var(--surface);-webkit-backdrop-filter:blur(12px);width:42px;height:42px;color:var(--text-primary);cursor:pointer;border-radius:10px;justify-content:center;align-items:center;transition:transform .14s cubic-bezier(.16,1,.3,1),background-color .14s,border-color .14s;display:inline-flex}.icon-btn:hover{background:var(--surface-elevated);border-color:#7357ff80}.icon-btn:active{transform:scale(.95)}.icon-btn:focus-visible,.btn:focus-visible,.skin-card:focus-visible,input:focus-visible{outline:2px solid var(--accent-lime);outline-offset:2px}.hud-top-right{top:max(14px, env(safe-area-inset-top));right:max(14px, env(safe-area-inset-right));width:236px;padding:12px 14px;position:absolute}.lb-header{letter-spacing:.05em;color:var(--text-secondary);border-bottom:1px solid #ffffff14;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;font-size:11px;font-weight:700;display:flex}.lb-list{flex-direction:column;gap:6px;display:flex}.lb-row{color:var(--text-secondary);grid-template-columns:18px 10px 1fr auto;align-items:center;gap:8px;font-size:13px;line-height:1.25;display:grid}.lb-row.is-player{color:var(--text-primary);font-weight:700}.lb-row.is-player .lb-pct{color:var(--accent-lime)}.lb-rank{color:var(--text-muted);text-align:right;font-size:11px}.lb-swatch{border-radius:3px;width:10px;height:10px}.lb-name{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.lb-pct{text-align:right;font-size:12px;font-weight:600}.lb-divider{background:#ffffff14;height:1px;margin:2px 0}.hud-bottom-left{bottom:max(14px, env(safe-area-inset-bottom));left:max(14px, env(safe-area-inset-left));border-color:#7357ff59;padding:6px;position:absolute}#minimapCanvas{background:#0a0c12eb;border-radius:7px;width:144px;height:144px;display:block}#toastFeed{top:max(18px, env(safe-area-inset-top));pointer-events:none;flex-direction:column;align-items:center;gap:6px;display:flex;position:absolute;left:50%;transform:translate(-50%)}.toast-item{color:var(--text-primary);white-space:nowrap;background:#141722eb;border:1px solid #ffffff1a;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:600;animation:.22s cubic-bezier(.16,1,.3,1) forwards toastIn}.toast-item.capture{color:var(--accent-lime);border-color:#b8ff3666}.toast-item.kill{color:#d2c8ff;border-color:#7357ff8c}.toast-item.fade-out{opacity:0;transition:opacity .22s,transform .22s;transform:translateY(-6px)}@keyframes toastIn{0%{opacity:0;transform:translateY(-8px)scale(.96)}to{opacity:1;transform:translateY(0)scale(1)}}.overlay{z-index:30;-webkit-backdrop-filter:blur(10px);background:#090b10b8;justify-content:center;align-items:center;padding:20px;display:none;position:fixed;inset:0}.overlay.active{display:flex}.modal-card{background:var(--surface-solid);border:1px solid #ffffff1c;border-radius:16px;width:100%;max-width:480px;padding:28px;animation:.2s cubic-bezier(.16,1,.3,1) modalEnter;box-shadow:0 28px 64px #000000a6}@keyframes modalEnter{0%{opacity:0;transform:translateY(10px)scale(.98)}to{opacity:1;transform:translateY(0)scale(1)}}.brand-title{letter-spacing:-.03em;color:var(--text-primary);margin:0;font-size:clamp(1.75rem,4vw,2.25rem);font-weight:800;line-height:1.1}.brand-title span{color:var(--accent-lime)}.subtitle{color:var(--text-secondary);margin:8px 0 0;font-size:14px;line-height:1.5}.meta-line{color:var(--text-secondary);flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;display:flex}.meta-line strong{color:var(--accent-lime);font-weight:700}.field-group{margin-top:20px}.field-label{color:var(--text-secondary);margin-bottom:8px;font-size:12px;font-weight:600;display:block}.text-input{width:100%;height:44px;color:var(--text-primary);font-family:var(--font-sans);background:#0b0d13;border:1px solid #ffffff1f;border-radius:10px;padding:0 14px;font-size:15px;font-weight:500;transition:border-color .14s}.text-input:hover{border-color:#ffffff3d}.skin-grid{grid-template-columns:repeat(5,1fr);gap:10px;display:grid}.skin-card{color:var(--text-secondary);cursor:pointer;background:#10131c;border:1px solid #ffffff17;border-radius:10px;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;transition:transform .14s cubic-bezier(.16,1,.3,1),border-color .14s,background-color .14s;display:flex;position:relative}.skin-card:hover{background:#171b28;border-color:#ffffff38;transform:translateY(-2px)}.skin-card.selected{border-color:var(--accent-lime);color:var(--text-primary);background:#b8ff3614}.skin-cube{width:28px;height:28px;box-shadow:0 5px 0 var(--cube-bevel), 0 8px 14px #00000073;background:var(--cube-core);border-radius:6px;margin-bottom:4px;position:relative}.skin-name{text-align:center;font-size:11px;font-weight:600;line-height:1.2}.btn-stack{flex-direction:column;gap:10px;margin-top:22px;display:flex}.btn-row{gap:10px;display:flex}.btn{width:100%;min-height:46px;font-family:var(--font-sans);cursor:pointer;white-space:nowrap;border:1px solid #0000;border-radius:10px;justify-content:center;align-items:center;gap:8px;padding:12px 20px;font-size:15px;font-weight:700;transition:transform .14s cubic-bezier(.16,1,.3,1),background-color .14s,border-color .14s,opacity .14s;display:inline-flex}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn-primary{background:var(--accent-violet);color:#fff;box-shadow:0 8px 24px #7357ff59}.btn-primary:hover:not(:disabled){background:var(--accent-violet-hover)}.btn-reward{color:var(--accent-lime);background:#b8ff3624;border-color:#b8ff368c}.btn-reward:hover:not(:disabled){background:#b8ff3638}.btn-secondary{background:var(--surface-elevated);border-color:var(--border-hairline);color:var(--text-primary)}.btn-secondary:hover:not(:disabled){background:#23283b;border-color:#fff3}.controls-hint{color:var(--text-muted);text-align:center;margin-top:16px;font-size:12px;line-height:1.5}.death-reason{color:#ff7a91;margin:6px 0 0;font-size:14px;font-weight:500}.summary-grid{background:#0b0d13;border:1px solid #ffffff12;border-radius:12px;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px;padding:16px;display:grid}.summary-cell{flex-direction:column;gap:4px;display:flex}.summary-label{color:var(--text-secondary);font-size:12px}.summary-val{color:var(--text-primary);font-size:22px;font-weight:700}.summary-val.lime{color:var(--accent-lime)}.record-note{color:var(--accent-lime);text-align:center;margin-top:12px;font-size:13px;font-weight:600;display:none}.record-note.visible{display:block}.ad-box{text-align:center;max-width:380px}.ad-progress{background:#ffffff1a;border-radius:3px;height:6px;margin-top:16px;overflow:hidden}.ad-progress-fill{background:linear-gradient(90deg, var(--accent-violet), var(--accent-lime));width:0%;height:100%;transition:width .1s linear}@media (width<=640px){.hud-top-left{gap:8px}.stat-strip{gap:12px;padding:8px 12px}.stat-value{font-size:15px}.hud-top-right{width:166px;padding:8px 10px}.lb-row{grid-template-columns:14px 8px 1fr auto;gap:5px;font-size:11px}#minimapCanvas{width:104px;height:104px}.modal-card{padding:20px}.skin-grid{grid-template-columns:repeat(3,1fr)}.btn-row{flex-direction:column}}</style>
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="TerraShift Arena"></canvas>
+
+  <!-- In-Game HUD -->
+  <div id="hud" aria-hidden="true">
+    <div class="hud-top-left">
+      <div class="hud-panel stat-strip">
+        <div class="stat-item">
+          <span class="stat-label">Territory</span>
+          <span id="hudTerritory" class="stat-value highlight tabular">0.0%</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Kills</span>
+          <span id="hudKills" class="stat-value tabular">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Best</span>
+          <span id="hudBest" class="stat-value tabular">0.0%</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="muteBtn" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="soundOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause Game" aria-label="Pause Game">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="toastFeed" aria-live="polite"></div>
+
+    <div class="hud-panel hud-top-right">
+      <div class="lb-header">
+        <span>Leaderboard</span>
+        <span>Area</span>
+      </div>
+      <div id="leaderboardList" class="lb-list"></div>
+    </div>
+
+    <div class="hud-panel hud-bottom-left">
+      <canvas id="minimapCanvas" width="144" height="144"></canvas>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="startOverlay" class="overlay active" role="dialog" aria-modal="true" aria-labelledby="startHeading">
+    <div class="modal-card">
+      <h1 id="startHeading" class="brand-title">Terra<span>Shift</span>.io</h1>
+      <p class="subtitle">Venture out, enclose space to capture territory, and cut enemy trails before they sever yours.</p>
+
+      <div id="startRecordLine" class="meta-line" style="display:none;">
+        <span>Personal Best: <strong id="startBestArea" class="tabular">0.0%</strong></span>
+        <span aria-hidden="true">·</span>
+        <span>Top Kills: <strong id="startBestKills" class="tabular">0</strong></span>
+      </div>
+
+      <div class="field-group">
+        <label for="playerNameInput" class="field-label">Pilot Name</label>
+        <input id="playerNameInput" class="text-input" type="text" maxlength="14" placeholder="Enter your name" autocomplete="off" />
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Select Skin</span>
+        <div id="skinGrid" class="skin-grid" role="radiogroup" aria-label="Player Skin"></div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="playBtn" class="btn btn-primary" type="button">Play Now</button>
+      </div>
+
+      <p class="controls-hint">Desktop: WASD or Arrow Keys · Touch: Drag or swipe anywhere · P to Pause</p>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseHeading">
+    <div class="modal-card" style="max-width: 360px; text-align: center;">
+      <h2 id="pauseHeading" class="brand-title" style="font-size: 1.65rem;">Game Paused</h2>
+      <p class="subtitle">Your territory is waiting on the grid.</p>
+      <div class="btn-stack">
+        <button id="resumeBtn" class="btn btn-primary" type="button">Resume</button>
+        <button id="quitBtn" class="btn btn-secondary" type="button">Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameOverOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="gameOverHeading">
+    <div class="modal-card">
+      <h2 id="gameOverHeading" class="brand-title" style="font-size: 1.75rem;">Eliminated</h2>
+      <p id="deathReasonText" class="death-reason">Trail severed</p>
+
+      <div class="summary-grid">
+        <div class="summary-cell">
+          <span class="summary-label">Peak Territory</span>
+          <span id="goPeakArea" class="summary-val lime tabular">0.0%</span>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">Eliminations</span>
+          <span id="goKills" class="summary-val tabular">0</span>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">Time Survived</span>
+          <span id="goTime" class="summary-val tabular">0:00</span>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">Best Record</span>
+          <span id="goBestArea" class="summary-val tabular">0.0%</span>
+        </div>
+      </div>
+
+      <p id="newRecordNote" class="record-note">New Personal Best Territory Record</p>
+
+      <div class="btn-stack">
+        <button id="reviveBtn" class="btn btn-reward" type="button">Second Chance · 2x Starting Base</button>
+        <div class="btn-row">
+          <button id="playAgainBtn" class="btn btn-primary" type="button">Play Again</button>
+          <button id="menuBtn" class="btn btn-secondary" type="button">Change Skin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AdSense H5 Games Bridge Fallback Modal -->
+  <div id="adOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+    <div class="modal-card ad-box">
+      <h3 id="adTitle" class="brand-title" style="font-size: 1.35rem;">Sponsored Break</h3>
+      <p id="adDesc" class="subtitle">Preparing your reward...</p>
+      <div class="ad-progress">
+        <div id="adProgressFill" class="ad-progress-fill"></div>
+      </div>
+      <div class="btn-stack" style="margin-top: 18px;">
+        <button id="adCancelBtn" class="btn btn-secondary" type="button" style="display:none;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         Constants & Storage Keys
+      --------------------------------------------------------------- */
+      const GRID_SIZE = 120;
+      const CELL_SIZE = 20;
+      const WORLD_SIZE = GRID_SIZE * CELL_SIZE; // 2400x2400
+      const TOTAL_CELLS = GRID_SIZE * GRID_SIZE; // 14,400
+      const MOVE_SPEED_CELLS = 11.4; // cells per second
+      const BOT_COUNT = 9;
+
+      const STORAGE_SKIN = 'terrashift_skin_id';
+      const STORAGE_NAME = 'terrashift_player_name';
+      const STORAGE_BEST_AREA = 'terrashift_best_area';
+      const STORAGE_BEST_KILLS = 'terrashift_best_kills';
+      const STORAGE_MUTED = 'terrashift_muted';
+
+      // Directions: 0 = Right, 1 = Down, 2 = Left, 3 = Up
+      const DX = [1, 0, -1, 0];
+      const DY = [0, 1, 0, -1];
+      const OPPOSITE = [2, 3, 0, 1];
+
+      const PLAYER_SKINS = [
+        {
+          id: 'cyber-violet',
+          name: 'Cyber Violet',
+          core: '#7357FF',
+          bevel: '#452EC4',
+          highlight: '#A996FF',
+          territory: '#5F43EB',
+          trail: 'rgba(115, 87, 255, 0.56)',
+          trailGlow: '#9B87FF'
+        },
+        {
+          id: 'neon-lime',
+          name: 'Neon Lime',
+          core: '#B8FF36',
+          bevel: '#6E9E12',
+          highlight: '#DCFF99',
+          territory: '#9EE61E',
+          trail: 'rgba(184, 255, 54, 0.52)',
+          trailGlow: '#D2FF7D'
+        },
+        {
+          id: 'crimson-blaze',
+          name: 'Crimson Blaze',
+          core: '#FF3B5C',
+          bevel: '#A61731',
+          highlight: '#FF8A9E',
+          territory: '#E32949',
+          trail: 'rgba(255, 59, 92, 0.55)',
+          trailGlow: '#FF7088'
+        },
+        {
+          id: 'aqua-pulse',
+          name: 'Aqua Pulse',
+          core: '#00E5FF',
+          bevel: '#008EA3',
+          highlight: '#8CF4FF',
+          territory: '#00C4DB',
+          trail: 'rgba(0, 229, 255, 0.52)',
+          trailGlow: '#66F0FF'
+        },
+        {
+          id: 'solar-gold',
+          name: 'Solar Gold',
+          core: '#FFB800',
+          bevel: '#A87300',
+          highlight: '#FFE082',
+          territory: '#E8A200',
+          trail: 'rgba(255, 184, 0, 0.55)',
+          trailGlow: '#FFD24D'
+        }
+      ];
+
+      const EXTRA_BOT_SKINS = [
+        {
+          id: 'coral-flare',
+          name: 'Coral Flare',
+          core: '#FF6B35',
+          bevel: '#AD3E16',
+          highlight: '#FFA585',
+          territory: '#E85925',
+          trail: 'rgba(255, 107, 53, 0.54)',
+          trailGlow: '#FF926B'
+        },
+        {
+          id: 'mint-surge',
+          name: 'Mint Surge',
+          core: '#10E89E',
+          bevel: '#089162',
+          highlight: '#82F7CE',
+          territory: '#0BC988',
+          trail: 'rgba(16, 232, 158, 0.52)',
+          trailGlow: '#5CF2BE'
+        },
+        {
+          id: 'magenta-shock',
+          name: 'Magenta Shock',
+          core: '#EC4899',
+          bevel: '#9D1F5E',
+          highlight: '#F99BC8',
+          territory: '#D93484',
+          trail: 'rgba(236, 72, 153, 0.54)',
+          trailGlow: '#F472B6'
+        },
+        {
+          id: 'cobalt-arc',
+          name: 'Cobalt Arc',
+          core: '#3B82F6',
+          bevel: '#1D4ED8',
+          highlight: '#93C5FD',
+          territory: '#2563EB',
+          trail: 'rgba(59, 130, 246, 0.55)',
+          trailGlow: '#60A5FA'
+        },
+        {
+          id: 'orchid-beam',
+          name: 'Orchid Beam',
+          core: '#C084FC',
+          bevel: '#7E22CE',
+          highlight: '#E9D5FF',
+          territory: '#A855F7',
+          trail: 'rgba(192, 132, 252, 0.54)',
+          trailGlow: '#D8B4FE'
+        },
+        {
+          id: 'amber-spark',
+          name: 'Amber Spark',
+          core: '#FB7185',
+          bevel: '#BE123C',
+          highlight: '#FDA4AF',
+          territory: '#F43F5E',
+          trail: 'rgba(251, 113, 133, 0.54)',
+          trailGlow: '#FDA4AF'
+        }
+      ];
+
+      const BOT_NAMES = [
+        'Vortex', 'Kitsune', 'Apex', 'Nova', 'Prism', 'Zephyr',
+        'Byte', 'Flux', 'Riptide', 'Specter', 'Cobalt', 'Echo',
+        'Pulse', 'Titan', 'Nyx', 'Cipher', 'Helix', 'Astra'
+      ];
+
+      /* ---------------------------------------------------------------
+         Web Audio API Procedural Synthesizer
+      --------------------------------------------------------------- */
+      const SoundEngine = {
+        ctx: null,
+        muted: localStorage.getItem(STORAGE_MUTED) === '1',
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        toggleMute() {
+          this.muted = !this.muted;
+          localStorage.setItem(STORAGE_MUTED, this.muted ? '1' : '0');
+          return this.muted;
+        },
+
+        playTurn() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.032);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.038);
+        },
+
+        playCapture(cellCount) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Scale pitch subtly with captured area size
+          const scaleFactor = Math.min(1.65, 1 + Math.log10(Math.max(1, cellCount)) * 0.22);
+          const baseFreq = 330 * scaleFactor;
+          const notes = cellCount >= 80 ? [1, 1.25, 1.5, 2] : [1, 1.25, 1.5];
+
+          notes.forEach((ratio, idx) => {
+            const t = now + idx * 0.035;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === notes.length - 1 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(baseFreq * ratio, t);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * ratio * 1.06, t + 0.14);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.19);
+          });
+
+          // Soft air whoosh for larger captures
+          if (cellCount >= 18) {
+            const bufferSize = Math.floor(this.ctx.sampleRate * 0.16);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(600, now);
+            filter.frequency.exponentialRampToValueAtTime(1900, now + 0.15);
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.06, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(this.ctx.destination);
+            noise.start(now);
+          }
+        },
+
+        playKill() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [523.25, 783.99].forEach((freq, i) => {
+            const t = now + i * 0.055;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2400, t);
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.17);
+          });
+        },
+
+        playEliminated() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          // Sub drop
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+
+          // Explosion pop noise
+          const len = Math.floor(this.ctx.sampleRate * 0.25);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(950, now);
+          lp.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.15, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          src.connect(lp);
+          lp.connect(nGain);
+          nGain.connect(this.ctx.destination);
+          src.start(now);
+        },
+
+        playStart() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [261.63, 329.63, 392.0, 523.25].forEach((freq, i) => {
+            const t = now + i * 0.045;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.07, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.17);
+          });
+        }
+      };
+
+      /* ---------------------------------------------------------------
+         Monetization Bridge (Google AdSense H5 Games Ads Ready)
+      --------------------------------------------------------------- */
+      const adOverlay = document.getElementById('adOverlay');
+      const adTitle = document.getElementById('adTitle');
+      const adDesc = document.getElementById('adDesc');
+      const adProgressFill = document.getElementById('adProgressFill');
+      const adCancelBtn = document.getElementById('adCancelBtn');
+
+      function runSimulatedAd(opts) {
+        const duration = opts.duration || 1200;
+        adTitle.textContent = opts.title;
+        adDesc.textContent = opts.desc;
+        adProgressFill.style.width = '0%';
+        adCancelBtn.style.display = opts.canCancel ? 'inline-flex' : 'none';
+        adOverlay.classList.add('active');
+
+        let cancelled = false;
+        const start = performance.now();
+
+        function cleanup() {
+          adOverlay.classList.remove('active');
+          adCancelBtn.onclick = null;
+        }
+
+        adCancelBtn.onclick = () => {
+          cancelled = true;
+          cleanup();
+          if (opts.onDismiss) opts.onDismiss();
+        };
+
+        function step(now) {
+          if (cancelled) return;
+          const pct = Math.min(100, ((now - start) / duration) * 100);
+          adProgressFill.style.width = pct + '%';
+          if (pct < 100) {
+            requestAnimationFrame(step);
+          } else {
+            cleanup();
+            if (opts.onComplete) opts.onComplete();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      window.GameAds = {
+        adBreakPending: false,
+
+        showInterstitial(onComplete) {
+          if (this.adBreakPending) return;
+          this.adBreakPending = true;
+          const finish = () => {
+            this.adBreakPending = false;
+            if (typeof onComplete === 'function') onComplete();
+          };
+
+          // Delegate to Google AdSense H5 Games SDK if present on host (e.g. gravitygamez.fun)
+          if (typeof window.adBreak === 'function') {
+            try {
+              window.adBreak({
+                type: 'next',
+                name: 'play_again',
+                adBreakDone: finish
+              });
+              return;
+            } catch (_) {
+              // Fall through to clean callback
+            }
+          }
+
+          runSimulatedAd({
+            title: 'Loading Next Match',
+            desc: 'Preparing arena...',
+            duration: 750,
+            canCancel: false,
+            onComplete: finish
+          });
+        },
+
+        showRewarded(onReward, onDismiss) {
+          if (this.adBreakPending) return;
+          this.adBreakPending = true;
+          let rewarded = false;
+
+          const done = () => {
+            this.adBreakPending = false;
+            if (rewarded && typeof onReward === 'function') onReward();
+            else if (!rewarded && typeof onDismiss === 'function') onDismiss();
+          };
+
+          if (typeof window.adBreak === 'function') {
+            try {
+              window.adBreak({
+                type: 'reward',
+                name: 'second_chance_2x_base',
+                beforeReward: (showAdFn) => showAdFn(),
+                adViewed: () => { rewarded = true; },
+                adDismissed: () => { rewarded = false; },
+                adBreakDone: done
+              });
+              return;
+            } catch (_) {
+              // Fall through to simulated rewarded preview
+            }
+          }
+
+          runSimulatedAd({
+            title: 'Second Chance Reward',
+            desc: 'Unlocking 2x starting territory...',
+            duration: 1500,
+            canCancel: true,
+            onComplete: () => {
+              rewarded = true;
+              done();
+            },
+            onDismiss: () => {
+              rewarded = false;
+              done();
+            }
+          });
+        }
+      };
+
+      /* ---------------------------------------------------------------
+         DOM Elements & UI State
+      --------------------------------------------------------------- */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const minimapCanvas = document.getElementById('minimapCanvas');
+      const minimapCtx = minimapCanvas.getContext('2d');
+
+      const hudEl = document.getElementById('hud');
+      const hudTerritoryEl = document.getElementById('hudTerritory');
+      const hudKillsEl = document.getElementById('hudKills');
+      const hudBestEl = document.getElementById('hudBest');
+      const leaderboardListEl = document.getElementById('leaderboardList');
+      const toastFeedEl = document.getElementById('toastFeed');
+
+      const muteBtn = document.getElementById('muteBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+      const pauseBtn = document.getElementById('pauseBtn');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const startRecordLine = document.getElementById('startRecordLine');
+      const startBestArea = document.getElementById('startBestArea');
+      const startBestKills = document.getElementById('startBestKills');
+      const playerNameInput = document.getElementById('playerNameInput');
+      const skinGrid = document.getElementById('skinGrid');
+      const playBtn = document.getElementById('playBtn');
+
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const resumeBtn = document.getElementById('resumeBtn');
+      const quitBtn = document.getElementById('quitBtn');
+
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const deathReasonText = document.getElementById('deathReasonText');
+      const goPeakArea = document.getElementById('goPeakArea');
+      const goKills = document.getElementById('goKills');
+      const goTime = document.getElementById('goTime');
+      const goBestArea = document.getElementById('goBestArea');
+      const newRecordNote = document.getElementById('newRecordNote');
+      const reviveBtn = document.getElementById('reviveBtn');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+      const menuBtn = document.getElementById('menuBtn');
+
+      // Offscreen Territory Layer (cached 3D slab rendering)
+      const territoryCanvas = document.createElement('canvas');
+      territoryCanvas.width = WORLD_SIZE;
+      territoryCanvas.height = WORLD_SIZE;
+      const tCtx = territoryCanvas.getContext('2d');
+
+      // Offscreen Minimap Territory Pixel Buffer
+      const mmBufferCanvas = document.createElement('canvas');
+      mmBufferCanvas.width = GRID_SIZE;
+      mmBufferCanvas.height = GRID_SIZE;
+      const mmBufferCtx = mmBufferCanvas.getContext('2d');
+      const mmImageData = mmBufferCtx.createImageData(GRID_SIZE, GRID_SIZE);
+
+      /* ---------------------------------------------------------------
+         Game State & Data Buffers
+      --------------------------------------------------------------- */
+      let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
+      let selectedSkinId = localStorage.getItem(STORAGE_SKIN) || PLAYER_SKINS[0].id;
+      let bestAreaPct = parseFloat(localStorage.getItem(STORAGE_BEST_AREA) || '0') || 0;
+      let bestKills = parseInt(localStorage.getItem(STORAGE_BEST_KILLS) || '0', 10) || 0;
+
+      playerNameInput.value = localStorage.getItem(STORAGE_NAME) || '';
+
+      const territoryGrid = new Int16Array(TOTAL_CELLS);
+      const trailGrid = new Int16Array(TOTAL_CELLS);
+
+      // Preallocated buffers for ultra-fast flood fill (zero GC)
+      const ffVisited = new Uint8Array(TOTAL_CELLS);
+      const ffQueue = new Int32Array(TOTAL_CELLS);
+
+      let entities = [];
+      let entityById = new Map();
+      let nextEntityId = 1;
+      let player = null;
+      let usedReviveThisRun = false;
+      let botRespawnTimers = [];
+      let botNameCursor = 0;
+
+      // Visual FX pools
+      let particles = [];
+      let shockwaves = [];
+      let captureFlashes = [];
+      let floatingTexts = [];
+      let screenShake = 0;
+
+      // Camera state
+      const camera = {
+        x: WORLD_SIZE / 2,
+        y: WORLD_SIZE / 2,
+        zoom: 1,
+        shakeX: 0,
+        shakeY: 0
+      };
+
+      // Viewport metrics
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      // Touch / Virtual Joystick state
+      const joystick = {
+        active: false,
+        pointerId: null,
+        originX: 0,
+        originY: 0,
+        currX: 0,
+        currY: 0,
+        lastDir: -1
+      };
+
+      // Timing
+      let lastFrameTime = performance.now();
+      let hudUpdateAccum = 0;
+      let runElapsedSec = 0;
+
+      /* ---------------------------------------------------------------
+         Color Helpers
+      --------------------------------------------------------------- */
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      const ALL_SKINS = [...PLAYER_SKINS, ...EXTRA_BOT_SKINS];
+      for (const s of ALL_SKINS) {
+        s.rgbTerritory = hexToRgb(s.territory);
+        s.rgbCore = hexToRgb(s.core);
+      }
+
+      function getSelectedPlayerSkin() {
+        return PLAYER_SKINS.find(s => s.id === selectedSkinId) || PLAYER_SKINS[0];
+      }
+
+      /* ---------------------------------------------------------------
+         UI Setup & Persistence
+      --------------------------------------------------------------- */
+      function syncSoundIcon() {
+        soundOnIcon.style.display = SoundEngine.muted ? 'none' : 'block';
+        soundOffIcon.style.display = SoundEngine.muted ? 'block' : 'none';
+      }
+
+      function updateStartRecordDisplay() {
+        if (bestAreaPct > 0 || bestKills > 0) {
+          startRecordLine.style.display = 'flex';
+          startBestArea.textContent = bestAreaPct.toFixed(1) + '%';
+          startBestKills.textContent = String(bestKills);
+        } else {
+          startRecordLine.style.display = 'none';
+        }
+      }
+
+      function renderSkinSelector() {
+        skinGrid.innerHTML = '';
+        PLAYER_SKINS.forEach(skin => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'skin-card' + (skin.id === selectedSkinId ? ' selected' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', skin.id === selectedSkinId ? 'true' : 'false');
+          btn.style.setProperty('--cube-core', skin.core);
+          btn.style.setProperty('--cube-bevel', skin.bevel);
+
+          const cube = document.createElement('div');
+          cube.className = 'skin-cube';
+
+          const label = document.createElement('span');
+          label.className = 'skin-name';
+          label.textContent = skin.name;
+
+          btn.appendChild(cube);
+          btn.appendChild(label);
+          btn.addEventListener('click', () => {
+            selectedSkinId = skin.id;
+            localStorage.setItem(STORAGE_SKIN, selectedSkinId);
+            renderSkinSelector();
+          });
+
+          skinGrid.appendChild(btn);
+        });
+      }
+
+      function showToast(text, type) {
+        const el = document.createElement('div');
+        el.className = 'toast-item ' + (type || '');
+        el.textContent = text;
+        toastFeedEl.appendChild(el);
+        while (toastFeedEl.children.length > 3) {
+          toastFeedEl.removeChild(toastFeedEl.firstChild);
+        }
+        setTimeout(() => {
+          el.classList.add('fade-out');
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 240);
+        }, 2100);
+      }
+
+      /* ---------------------------------------------------------------
+         Dirty-Rect Offscreen Territory Renderer (3D Paper Slabs)
+      --------------------------------------------------------------- */
+      function redrawTerritoryRect(minX, minY, maxX, maxY) {
+        const x0 = Math.max(0, minX);
+        const y0 = Math.max(0, minY - 1);
+        const x1 = Math.min(GRID_SIZE - 1, maxX);
+        const y1 = Math.min(GRID_SIZE - 1, maxY + 1);
+
+        const px = x0 * CELL_SIZE;
+        const py = y0 * CELL_SIZE;
+        const pw = (x1 - x0 + 1) * CELL_SIZE;
+        const ph = (y1 - y0 + 1) * CELL_SIZE;
+
+        tCtx.clearRect(px, py, pw, ph);
+
+        for (let gy = y0; gy <= y1; gy++) {
+          const rowOff = gy * GRID_SIZE;
+          const worldY = gy * CELL_SIZE;
+          for (let gx = x0; gx <= x1; gx++) {
+            const ownerId = territoryGrid[rowOff + gx];
+            if (ownerId <= 0) continue;
+
+            const owner = entityById.get(ownerId);
+            if (!owner) continue;
+            const skin = owner.skin;
+            const worldX = gx * CELL_SIZE;
+
+            // Core slab top
+            tCtx.fillStyle = skin.territory;
+            tCtx.fillRect(worldX, worldY, CELL_SIZE, CELL_SIZE);
+
+            // Subtle checkerboard texture for spatial speed perception
+            if (((gx + gy) & 1) === 1) {
+              tCtx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+              tCtx.fillRect(worldX, worldY, CELL_SIZE, CELL_SIZE);
+            }
+
+            // 3D bottom lip when south neighbor differs
+            const belowOwner = gy + 1 < GRID_SIZE ? territoryGrid[(gy + 1) * GRID_SIZE + gx] : 0;
+            if (belowOwner !== ownerId) {
+              tCtx.fillStyle = skin.bevel;
+              tCtx.fillRect(worldX, worldY + CELL_SIZE - 5, CELL_SIZE, 5);
+            }
+
+            // Crisp top edge highlight when north neighbor differs
+            const aboveOwner = gy - 1 >= 0 ? territoryGrid[(gy - 1) * GRID_SIZE + gx] : 0;
+            if (aboveOwner !== ownerId) {
+              tCtx.fillStyle = skin.highlight;
+              tCtx.globalAlpha = 0.45;
+              tCtx.fillRect(worldX, worldY, CELL_SIZE, 2);
+              tCtx.globalAlpha = 1;
+            }
+          }
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Spawning & Entity Creation
+      --------------------------------------------------------------- */
+      function findSafeSpawnCell(radius) {
+        const margin = radius + 6;
+        let bestX = Math.floor(GRID_SIZE / 2);
+        let bestY = Math.floor(GRID_SIZE / 2);
+        let bestScore = -1;
+
+        for (let attempt = 0; attempt < 55; attempt++) {
+          const cx = margin + Math.floor(Math.random() * (GRID_SIZE - margin * 2));
+          const cy = margin + Math.floor(Math.random() * (GRID_SIZE - margin * 2));
+
+          // Reject if any trail or entity head is very close
+          let blocked = false;
+          for (const ent of entities) {
+            if (!ent.alive) continue;
+            const dist = Math.hypot(ent.cellX - cx, ent.cellY - cy);
+            if (dist < radius + 8) {
+              blocked = true;
+              break;
+            }
+          }
+          if (blocked) continue;
+
+          let minEnemyDist = 999;
+          for (const ent of entities) {
+            if (!ent.alive) continue;
+            const d = Math.hypot(ent.cellX - cx, ent.cellY - cy);
+            if (d < minEnemyDist) minEnemyDist = d;
+          }
+
+          let occupiedPenalty = 0;
+          for (let dy = -radius - 1; dy <= radius + 1; dy++) {
+            for (let dx = -radius - 1; dx <= radius + 1; dx++) {
+              const idx = (cy + dy) * GRID_SIZE + (cx + dx);
+              if (trailGrid[idx] !== 0) {
+                blocked = true;
+                break;
+              }
+              if (territoryGrid[idx] !== 0) occupiedPenalty++;
+            }
+            if (blocked) break;
+          }
+          if (blocked) continue;
+
+          const score = minEnemyDist * 2 - occupiedPenalty * 3;
+          if (score > bestScore) {
+            bestScore = score;
+            bestX = cx;
+            bestY = cy;
+          }
+        }
+        return { cx: bestX, cy: bestY };
+      }
+
+      function pickBotSkin(excludePlayerSkinId) {
+        const usedIds = new Set(entities.filter(e => e.alive).map(e => e.skin.id));
+        usedIds.add(excludePlayerSkinId);
+        const candidates = ALL_SKINS.filter(s => !usedIds.has(s.id));
+        if (candidates.length > 0) {
+          return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+        const fallback = EXTRA_BOT_SKINS[Math.floor(Math.random() * EXTRA_BOT_SKINS.length)];
+        return fallback;
+      }
+
+      function spawnEntity(opts) {
+        const id = nextEntityId++;
+        const radius = opts.baseRadius || 2; // radius 2 => circular ~13 cells; radius 3 => ~29 cells (2x base)
+        const pos = findSafeSpawnCell(radius);
+        const dir = Math.floor(Math.random() * 4);
+
+        const ent = {
+          id,
+          name: opts.name,
+          isPlayer: !!opts.isPlayer,
+          skin: opts.skin,
+          cellX: pos.cx,
+          cellY: pos.cy,
+          dir,
+          turnQueue: [],
+          moveProgress: 0,
+          alive: true,
+          trail: [],
+          territoryCount: 0,
+          peakPct: 0,
+          kills: opts.carryKills || 0,
+          // AI parameters
+          aiState: 'ROAM',
+          aiMaxTrail: 10 + Math.floor(Math.random() * 22),
+          aiTurnCooldown: 0,
+          aiStepCount: 0
+        };
+
+        entities.push(ent);
+        entityById.set(id, ent);
+
+        // Paint circular starting base
+        let minX = GRID_SIZE, minY = GRID_SIZE, maxX = 0, maxY = 0;
+        const rSq = radius * radius + 0.5;
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            if (dx * dx + dy * dy <= rSq) {
+              const gx = pos.cx + dx;
+              const gy = pos.cy + dy;
+              if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) continue;
+              const idx = gy * GRID_SIZE + gx;
+              const prevOwnerId = territoryGrid[idx];
+              if (prevOwnerId > 0 && prevOwnerId !== id) {
+                const prevOwner = entityById.get(prevOwnerId);
+                if (prevOwner) prevOwner.territoryCount = Math.max(0, prevOwner.territoryCount - 1);
+              }
+              territoryGrid[idx] = id;
+              ent.territoryCount++;
+              if (gx < minX) minX = gx;
+              if (gx > maxX) maxX = gx;
+              if (gy < minY) minY = gy;
+              if (gy > maxY) maxY = gy;
+            }
+          }
+        }
+        redrawTerritoryRect(minX, minY, maxX, maxY);
+
+        const pct = (ent.territoryCount / TOTAL_CELLS) * 100;
+        ent.peakPct = Math.max(opts.carryPeakPct || 0, pct);
+
+        return ent;
+      }
+
+      /* ---------------------------------------------------------------
+         Visual FX Helpers
+      --------------------------------------------------------------- */
+      function spawnParticles(worldX, worldY, color, count, speedScale) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (60 + Math.random() * 210) * (speedScale || 1);
+          particles.push({
+            x: worldX,
+            y: worldY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 3 + Math.random() * 5,
+            color,
+            alpha: 1,
+            life: 0,
+            maxLife: 0.35 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function spawnShockwave(worldX, worldY, color, maxRadius) {
+        shockwaves.push({
+          x: worldX,
+          y: worldY,
+          color,
+          radius: 10,
+          maxRadius: maxRadius || 160,
+          life: 0,
+          maxLife: 0.42
+        });
+      }
+
+      function spawnFloatingText(worldX, worldY, text, color) {
+        floatingTexts.push({
+          x: worldX,
+          y: worldY - 12,
+          text,
+          color,
+          life: 0,
+          maxLife: 0.95
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         Elimination & Flood-Fill Capture Mechanics
+      --------------------------------------------------------------- */
+      function eliminateEntity(victim, killer, reasonText) {
+        if (!victim || !victim.alive) return;
+        victim.alive = false;
+
+        // Clear active trail
+        for (let i = 0; i < victim.trail.length; i++) {
+          const tIdx = victim.trail[i];
+          if (trailGrid[tIdx] === victim.id) {
+            trailGrid[tIdx] = 0;
+          }
+        }
+        victim.trail.length = 0;
+
+        // Vanish victim's territory and spawn scatter particles
+        let minX = GRID_SIZE, minY = GRID_SIZE, maxX = 0, maxY = 0;
+        let clearedAny = false;
+        let sampleCounter = 0;
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          if (territoryGrid[i] === victim.id) {
+            territoryGrid[i] = 0;
+            const gx = i % GRID_SIZE;
+            const gy = (i - gx) / GRID_SIZE;
+            if (gx < minX) minX = gx;
+            if (gx > maxX) maxX = gx;
+            if (gy < minY) minY = gy;
+            if (gy > maxY) maxY = gy;
+            clearedAny = true;
+
+            if ((sampleCounter++ % 6) === 0 && particles.length < 280) {
+              spawnParticles(
+                (gx + 0.5) * CELL_SIZE,
+                (gy + 0.5) * CELL_SIZE,
+                victim.skin.core,
+                1,
+                0.75
+              );
+            }
+          }
+        }
+        victim.territoryCount = 0;
+        if (clearedAny) {
+          redrawTerritoryRect(minX, minY, maxX, maxY);
+        }
+
+        // Explosion burst at victim's head
+        const vx = (victim.cellX + 0.5 + DX[victim.dir] * victim.moveProgress) * CELL_SIZE;
+        const vy = (victim.cellY + 0.5 + DY[victim.dir] * victim.moveProgress) * CELL_SIZE;
+        spawnParticles(vx, vy, victim.skin.core, 22, 1.25);
+        spawnParticles(vx, vy, victim.skin.highlight, 10, 0.9);
+        spawnShockwave(vx, vy, victim.skin.core, 120);
+
+        // Credit killer
+        if (killer && killer.id !== victim.id && killer.alive) {
+          killer.kills++;
+          if (killer.isPlayer) {
+            SoundEngine.playKill();
+            screenShake = Math.max(screenShake, 7);
+            showToast('Eliminated ' + victim.name, 'kill');
+            spawnFloatingText(vx, vy, 'ELIMINATED!', '#B8FF36');
+          }
+        }
+
+        if (victim.isPlayer) {
+          SoundEngine.playEliminated();
+          screenShake = 14;
+          triggerGameOver(reasonText);
+        } else {
+          // Schedule bot respawn
+          botRespawnTimers.push(1.4 + Math.random() * 1.1);
+        }
+      }
+
+      function captureTerritory(ent) {
+        if (ent.trail.length === 0) return;
+
+        let minX = GRID_SIZE, minY = GRID_SIZE, maxX = 0, maxY = 0;
+        const capturedCells = [];
+        let sumX = 0;
+        let sumY = 0;
+
+        // 1. Convert trail cells into owned territory
+        for (let i = 0; i < ent.trail.length; i++) {
+          const idx = ent.trail[i];
+          trailGrid[idx] = 0;
+          const prevOwnerId = territoryGrid[idx];
+          if (prevOwnerId !== ent.id) {
+            if (prevOwnerId > 0) {
+              const prev = entityById.get(prevOwnerId);
+              if (prev) prev.territoryCount = Math.max(0, prev.territoryCount - 1);
+            }
+            territoryGrid[idx] = ent.id;
+            ent.territoryCount++;
+            capturedCells.push(idx);
+          }
+          const gx = idx % GRID_SIZE;
+          const gy = (idx - gx) / GRID_SIZE;
+          sumX += gx;
+          sumY += gy;
+          if (gx < minX) minX = gx;
+          if (gx > maxX) maxX = gx;
+          if (gy < minY) minY = gy;
+          if (gy > maxY) maxY = gy;
+        }
+        ent.trail.length = 0;
+
+        // 2. Fast exterior BFS flood-fill from arena edges
+        ffVisited.fill(0);
+        let qHead = 0;
+        let qTail = 0;
+
+        // Seed top & bottom edges
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const topIdx = x;
+          if (territoryGrid[topIdx] !== ent.id && ffVisited[topIdx] === 0) {
+            ffVisited[topIdx] = 1;
+            ffQueue[qTail++] = topIdx;
+          }
+          const botIdx = (GRID_SIZE - 1) * GRID_SIZE + x;
+          if (territoryGrid[botIdx] !== ent.id && ffVisited[botIdx] === 0) {
+            ffVisited[botIdx] = 1;
+            ffQueue[qTail++] = botIdx;
+          }
+        }
+
+        // Seed left & right edges
+        for (let y = 1; y < GRID_SIZE - 1; y++) {
+          const leftIdx = y * GRID_SIZE;
+          if (territoryGrid[leftIdx] !== ent.id && ffVisited[leftIdx] === 0) {
+            ffVisited[leftIdx] = 1;
+            ffQueue[qTail++] = leftIdx;
+          }
+          const rightIdx = y * GRID_SIZE + (GRID_SIZE - 1);
+          if (territoryGrid[rightIdx] !== ent.id && ffVisited[rightIdx] === 0) {
+            ffVisited[rightIdx] = 1;
+            ffQueue[qTail++] = rightIdx;
+          }
+        }
+
+        // Run BFS across reachable outside space
+        while (qHead < qTail) {
+          const curr = ffQueue[qHead++];
+          const cx = curr % GRID_SIZE;
+          const cy = (curr - cx) / GRID_SIZE;
+
+          if (cx > 0) {
+            const n = curr - 1;
+            if (ffVisited[n] === 0 && territoryGrid[n] !== ent.id) {
+              ffVisited[n] = 1;
+              ffQueue[qTail++] = n;
+            }
+          }
+          if (cx < GRID_SIZE - 1) {
+            const n = curr + 1;
+            if (ffVisited[n] === 0 && territoryGrid[n] !== ent.id) {
+              ffVisited[n] = 1;
+              ffQueue[qTail++] = n;
+            }
+          }
+          if (cy > 0) {
+            const n = curr - GRID_SIZE;
+            if (ffVisited[n] === 0 && territoryGrid[n] !== ent.id) {
+              ffVisited[n] = 1;
+              ffQueue[qTail++] = n;
+            }
+          }
+          if (cy < GRID_SIZE - 1) {
+            const n = curr + GRID_SIZE;
+            if (ffVisited[n] === 0 && territoryGrid[n] !== ent.id) {
+              ffVisited[n] = 1;
+              ffQueue[qTail++] = n;
+            }
+          }
+        }
+
+        // 3. Fill every unvisited interior cell (including enclosed enemy territory!)
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          if (ffVisited[i] === 0 && territoryGrid[i] !== ent.id) {
+            const prevOwnerId = territoryGrid[i];
+            if (prevOwnerId > 0) {
+              const prev = entityById.get(prevOwnerId);
+              if (prev) prev.territoryCount = Math.max(0, prev.territoryCount - 1);
+            }
+            territoryGrid[i] = ent.id;
+            ent.territoryCount++;
+            capturedCells.push(i);
+
+            const gx = i % GRID_SIZE;
+            const gy = (i - gx) / GRID_SIZE;
+            sumX += gx;
+            sumY += gy;
+            if (gx < minX) minX = gx;
+            if (gx > maxX) maxX = gx;
+            if (gy < minY) minY = gy;
+            if (gy > maxY) maxY = gy;
+          }
+        }
+
+        redrawTerritoryRect(minX, minY, maxX, maxY);
+
+        // Update peak territory %
+        const currentPct = (ent.territoryCount / TOTAL_CELLS) * 100;
+        if (currentPct > ent.peakPct) ent.peakPct = currentPct;
+
+        // Eliminate any opponent whose entire territory was swallowed
+        for (const other of entities) {
+          if (other.alive && other.id !== ent.id && other.territoryCount <= 0) {
+            eliminateEntity(other, ent, 'Territory swallowed by ' + ent.name);
+          }
+        }
+
+        // Visual & audio celebration
+        const totalCaptured = capturedCells.length;
+        if (totalCaptured > 0) {
+          const headX = (ent.cellX + 0.5) * CELL_SIZE;
+          const headY = (ent.cellY + 0.5) * CELL_SIZE;
+
+          captureFlashes.push({
+            cells: capturedCells,
+            color: ent.skin.highlight,
+            life: 0,
+            maxLife: 0.34
+          });
+
+          if (ent.isPlayer) {
+            SoundEngine.playCapture(totalCaptured);
+            const gainPct = ((totalCaptured / TOTAL_CELLS) * 100).toFixed(1);
+            spawnShockwave(headX, headY, ent.skin.highlight, Math.min(260, 75 + Math.sqrt(totalCaptured) * 14));
+            spawnParticles(headX, headY, ent.skin.highlight, Math.min(24, 6 + Math.floor(totalCaptured / 6)), 1.0);
+            spawnFloatingText(headX, headY, '+' + gainPct + '%', '#B8FF36');
+
+            if (totalCaptured >= 90) {
+              screenShake = Math.max(screenShake, 6);
+              showToast('+' + gainPct + '% Mega Capture!', 'capture');
+            }
+          } else {
+            // Subtle local particles for nearby bots
+            if (player && Math.hypot(headX - camera.x, headY - camera.y) < 900) {
+              spawnShockwave(headX, headY, ent.skin.highlight, 80);
+            }
+          }
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Smart AI Bot Logic
+      --------------------------------------------------------------- */
+      function isCellSafeForBot(bot, gx, gy) {
+        if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return false;
+        const idx = gy * GRID_SIZE + gx;
+        if (trailGrid[idx] === bot.id) return false;
+        return true;
+      }
+
+      function countOpenNeighbors(bot, gx, gy) {
+        let open = 0;
+        for (let d = 0; d < 4; d++) {
+          const nx = gx + DX[d];
+          const ny = gy + DY[d];
+          if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
+            if (trailGrid[ny * GRID_SIZE + nx] !== bot.id) open++;
+          }
+        }
+        return open;
+      }
+
+      function findNearestOwnTerritory(bot) {
+        let bestX = bot.cellX;
+        let bestY = bot.cellY;
+        let bestDist = 9999;
+
+        // Sample expanding spiral/window around bot for instant speed
+        const radius = 26;
+        const x0 = Math.max(0, bot.cellX - radius);
+        const x1 = Math.min(GRID_SIZE - 1, bot.cellX + radius);
+        const y0 = Math.max(0, bot.cellY - radius);
+        const y1 = Math.min(GRID_SIZE - 1, bot.cellY + radius);
+
+        for (let gy = y0; gy <= y1; gy++) {
+          const off = gy * GRID_SIZE;
+          for (let gx = x0; gx <= x1; gx++) {
+            if (territoryGrid[off + gx] === bot.id) {
+              const d = Math.abs(gx - bot.cellX) + Math.abs(gy - bot.cellY);
+              if (d < bestDist) {
+                bestDist = d;
+                bestX = gx;
+                bestY = gy;
+              }
+            }
+          }
+        }
+
+        // Full scan fallback if bot wandered far
+        if (bestDist === 9999) {
+          for (let i = 0; i < TOTAL_CELLS; i++) {
+            if (territoryGrid[i] === bot.id) {
+              const gx = i % GRID_SIZE;
+              const gy = (i - gx) / GRID_SIZE;
+              const d = Math.abs(gx - bot.cellX) + Math.abs(gy - bot.cellY);
+              if (d < bestDist) {
+                bestDist = d;
+                bestX = gx;
+                bestY = gy;
+              }
+            }
+          }
+        }
+
+        return { x: bestX, y: bestY, dist: bestDist };
+      }
+
+      function findNearbyEnemyTrail(bot, maxRange) {
+        let bestX = -1;
+        let bestY = -1;
+        let bestDist = maxRange + 1;
+
+        const x0 = Math.max(0, bot.cellX - maxRange);
+        const x1 = Math.min(GRID_SIZE - 1, bot.cellX + maxRange);
+        const y0 = Math.max(0, bot.cellY - maxRange);
+        const y1 = Math.min(GRID_SIZE - 1, bot.cellY + maxRange);
+
+        for (let gy = y0; gy <= y1; gy++) {
+          const off = gy * GRID_SIZE;
+          for (let gx = x0; gx <= x1; gx++) {
+            const tOwner = trailGrid[off + gx];
+            if (tOwner > 0 && tOwner !== bot.id) {
+              const d = Math.abs(gx - bot.cellX) + Math.abs(gy - bot.cellY);
+              if (d < bestDist) {
+                bestDist = d;
+                bestX = gx;
+                bestY = gy;
+              }
+            }
+          }
+        }
+        return bestX >= 0 ? { x: bestX, y: bestY, dist: bestDist } : null;
+      }
+
+      function decideBotTurn(bot) {
+        bot.aiStepCount++;
+        if (bot.aiTurnCooldown > 0) bot.aiTurnCooldown--;
+
+        const validDirs = [];
+        for (let d = 0; d < 4; d++) {
+          if (d === OPPOSITE[bot.dir]) continue;
+          const nx = bot.cellX + DX[d];
+          const ny = bot.cellY + DY[d];
+          if (isCellSafeForBot(bot, nx, ny)) {
+            validDirs.push(d);
+          }
+        }
+
+        if (validDirs.length === 0) return; // Trapped
+
+        const currIdx = bot.cellY * GRID_SIZE + bot.cellX;
+        const inOwn = territoryGrid[currIdx] === bot.id;
+
+        // Threat detection: is an enemy close to bot's exposed trail?
+        let threatClose = false;
+        if (!inOwn && bot.trail.length > 3) {
+          for (const other of entities) {
+            if (!other.alive || other.id === bot.id) continue;
+            if (Math.abs(other.cellX - bot.cellX) + Math.abs(other.cellY - bot.cellY) < 9) {
+              threatClose = true;
+              break;
+            }
+          }
+        }
+
+        // Determine target coordinate if returning or hunting
+        let target = null;
+        if (!inOwn && (bot.trail.length >= bot.aiMaxTrail || threatClose)) {
+          target = findNearestOwnTerritory(bot);
+        } else if (bot.trail.length < 14) {
+          const prey = findNearbyEnemyTrail(bot, 10);
+          if (prey) target = prey;
+        }
+
+        // Score every valid direction
+        let bestDir = validDirs[0];
+        let bestScore = -1e9;
+
+        for (const d of validDirs) {
+          const nx = bot.cellX + DX[d];
+          const ny = bot.cellY + DY[d];
+          const nIdx = ny * GRID_SIZE + nx;
+          let score = 0;
+
+          // Avoid immediate arena edge traps
+          const edgeDist = Math.min(nx, GRID_SIZE - 1 - nx, ny, GRID_SIZE - 1 - ny);
+          if (edgeDist === 0) score -= 45;
+          else if (edgeDist === 1) score -= 12;
+
+          // 2-step lookahead to avoid self-trapping dead-ends
+          const openAhead = countOpenNeighbors(bot, nx, ny);
+          if (openAhead <= 1) score -= 120;
+          else if (openAhead === 2) score -= 10;
+
+          // Instant trail cut opportunity
+          if (trailGrid[nIdx] > 0 && trailGrid[nIdx] !== bot.id) {
+            score += 220;
+          }
+
+          if (target) {
+            const currDist = Math.abs(bot.cellX - target.x) + Math.abs(bot.cellY - target.y);
+            const nextDist = Math.abs(nx - target.x) + Math.abs(ny - target.y);
+            score += (currDist - nextDist) * 40;
+            if (territoryGrid[nIdx] === bot.id && !inOwn) {
+              score += 180; // Close loop immediately
+            }
+          } else {
+            // Exploration loop behavior
+            if (inOwn) {
+              // Inside own territory: prefer stepping toward boundary or continuing straight
+              if (territoryGrid[nIdx] !== bot.id) score += 26;
+              if (d === bot.dir) score += 12;
+            } else {
+              // Carve rectangular/organic loops
+              if (d === bot.dir) {
+                score += bot.aiTurnCooldown > 0 ? 30 : 10;
+              } else {
+                score += bot.aiTurnCooldown === 0 ? 18 : -14;
+              }
+              // Mild attraction back toward own territory after moderate trail length
+              if (bot.trail.length > 8 && territoryGrid[nIdx] === bot.id) {
+                score += 24;
+              }
+            }
+          }
+
+          // Small stochastic jitter so bots feel organic
+          score += Math.random() * 7;
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestDir = d;
+          }
+        }
+
+        if (bestDir !== bot.dir) {
+          bot.turnQueue = [bestDir];
+          bot.aiTurnCooldown = 2 + Math.floor(Math.random() * 5);
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Simulation Step (Deterministic Grid + Sub-Cell Interpolation)
+      --------------------------------------------------------------- */
+      function queuePlayerTurn(dir) {
+        if (!player || !player.alive || gameState !== 'PLAYING') return;
+        const lastPlanned = player.turnQueue.length > 0
+          ? player.turnQueue[player.turnQueue.length - 1]
+          : player.dir;
+        if (dir === lastPlanned || dir === OPPOSITE[lastPlanned]) return;
+        if (player.turnQueue.length < 2) {
+          player.turnQueue.push(dir);
+        }
+      }
+
+      function resolveHeadOnCollision(a, b) {
+        const aIdx = a.cellY * GRID_SIZE + a.cellX;
+        const bIdx = b.cellY * GRID_SIZE + b.cellX;
+        const aInOwn = territoryGrid[aIdx] === a.id;
+        const bInOwn = territoryGrid[bIdx] === b.id;
+
+        if (aInOwn && !bInOwn) {
+          eliminateEntity(b, a, 'Collided in ' + a.name + "'s territory");
+          return;
+        }
+        if (bInOwn && !aInOwn) {
+          eliminateEntity(a, b, 'Collided in ' + b.name + "'s territory");
+          return;
+        }
+
+        // Both outside (or tie): shorter active trail wins, then larger territory
+        if (a.trail.length < b.trail.length) {
+          eliminateEntity(b, a, 'Lost head-on clash with ' + a.name);
+        } else if (b.trail.length < a.trail.length) {
+          eliminateEntity(a, b, 'Lost head-on clash with ' + b.name);
+        } else if (a.territoryCount > b.territoryCount) {
+          eliminateEntity(b, a, 'Lost head-on clash with ' + a.name);
+        } else if (b.territoryCount > a.territoryCount) {
+          eliminateEntity(a, b, 'Lost head-on clash with ' + b.name);
+        } else {
+          eliminateEntity(a, b, 'Mutual head-on collision');
+          eliminateEntity(b, a, 'Mutual head-on collision');
+        }
+      }
+
+      function stepEntityCell(ent) {
+        ent.cellX += DX[ent.dir];
+        ent.cellY += DY[ent.dir];
+
+        // 1. Arena Wall Collision
+        if (ent.cellX < 0 || ent.cellX >= GRID_SIZE || ent.cellY < 0 || ent.cellY >= GRID_SIZE) {
+          ent.cellX = Math.max(0, Math.min(GRID_SIZE - 1, ent.cellX));
+          ent.cellY = Math.max(0, Math.min(GRID_SIZE - 1, ent.cellY));
+          eliminateEntity(ent, null, 'Hit the arena danger wall');
+          return;
+        }
+
+        const idx = ent.cellY * GRID_SIZE + ent.cellX;
+
+        // 2. Trail Cut / Self-Collision
+        const trailOwnerId = trailGrid[idx];
+        if (trailOwnerId > 0) {
+          if (trailOwnerId === ent.id) {
+            eliminateEntity(ent, null, 'Crossed your own exposed trail');
+            return;
+          } else {
+            const victim = entityById.get(trailOwnerId);
+            if (victim && victim.alive) {
+              eliminateEntity(victim, ent, 'Trail cut by ' + ent.name);
+            }
+          }
+        }
+
+        // 3. Same-Cell Head-On Check
+        for (const other of entities) {
+          if (!other.alive || other.id === ent.id) continue;
+          if (other.cellX === ent.cellX && other.cellY === ent.cellY) {
+            resolveHeadOnCollision(ent, other);
+            if (!ent.alive) return;
+          }
+        }
+
+        // 4. Safe Zone Capture vs. Trail Laying
+        if (territoryGrid[idx] === ent.id) {
+          if (ent.trail.length > 0) {
+            captureTerritory(ent);
+          }
+        } else {
+          trailGrid[idx] = ent.id;
+          ent.trail.push(idx);
+        }
+
+        // 5. Apply Buffered Turn at Exact Cell Center
+        if (!ent.isPlayer) {
+          decideBotTurn(ent);
+        }
+        if (ent.turnQueue.length > 0) {
+          const nextDir = ent.turnQueue.shift();
+          if (nextDir !== OPPOSITE[ent.dir] && nextDir !== ent.dir) {
+            ent.dir = nextDir;
+            if (ent.isPlayer) {
+              SoundEngine.playTurn();
+            }
+          }
+        }
+      }
+
+      function updateSimulation(dt) {
+        runElapsedSec += dt;
+
+        // Respawn bots to keep 8-10 active opponents
+        for (let i = botRespawnTimers.length - 1; i >= 0; i--) {
+          botRespawnTimers[i] -= dt;
+          if (botRespawnTimers[i] <= 0) {
+            botRespawnTimers.splice(i, 1);
+            const activeBots = entities.filter(e => !e.isPlayer && e.alive).length;
+            if (activeBots < BOT_COUNT) {
+              const name = BOT_NAMES[(botNameCursor++) % BOT_NAMES.length];
+              spawnEntity({
+                name,
+                isPlayer: false,
+                skin: pickBotSkin(getSelectedPlayerSkin().id),
+                baseRadius: 2
+              });
+            }
+          }
+        }
+
+        // Clean dead bot objects periodically
+        if (entities.length > 24) {
+          entities = entities.filter(e => e.alive || e.isPlayer);
+        }
+
+        // Advance movement
+        for (const ent of entities) {
+          if (!ent.alive) continue;
+          ent.moveProgress += MOVE_SPEED_CELLS * dt;
+          while (ent.moveProgress >= 1 && ent.alive) {
+            ent.moveProgress -= 1;
+            stepEntityCell(ent);
+          }
+        }
+
+        // Post-step continuous head-on proximity check (prevents tunneling)
+        for (let i = 0; i < entities.length; i++) {
+          const a = entities[i];
+          if (!a.alive) continue;
+          const ax = (a.cellX + 0.5 + DX[a.dir] * a.moveProgress) * CELL_SIZE;
+          const ay = (a.cellY + 0.5 + DY[a.dir] * a.moveProgress) * CELL_SIZE;
+
+          for (let j = i + 1; j < entities.length; j++) {
+            const b = entities[j];
+            if (!b.alive) continue;
+            const bx = (b.cellX + 0.5 + DX[b.dir] * b.moveProgress) * CELL_SIZE;
+            const by = (b.cellY + 0.5 + DY[b.dir] * b.moveProgress) * CELL_SIZE;
+
+            if (Math.hypot(ax - bx, ay - by) < CELL_SIZE * 0.68) {
+              resolveHeadOnCollision(a, b);
+              if (!a.alive) break;
+            }
+          }
+        }
+
+        // Update visual FX
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= Math.pow(0.06, dt);
+          p.vy *= Math.pow(0.06, dt);
+          p.alpha = 1 - p.life / p.maxLife;
+        }
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const s = shockwaves[i];
+          s.life += dt;
+          if (s.life >= s.maxLife) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          const t = s.life / s.maxLife;
+          s.radius = 12 + (s.maxRadius - 12) * (1 - Math.pow(1 - t, 3));
+        }
+
+        for (let i = captureFlashes.length - 1; i >= 0; i--) {
+          const f = captureFlashes[i];
+          f.life += dt;
+          if (f.life >= f.maxLife) {
+            captureFlashes.splice(i, 1);
+          }
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.life += dt;
+          if (ft.life >= ft.maxLife) {
+            floatingTexts.splice(i, 1);
+            continue;
+          }
+          ft.y -= 34 * dt;
+        }
+
+        // Smooth camera follow + zoom-out as player's territory grows
+        if (player && player.alive) {
+          const px = (player.cellX + 0.5 + DX[player.dir] * player.moveProgress) * CELL_SIZE;
+          const py = (player.cellY + 0.5 + DY[player.dir] * player.moveProgress) * CELL_SIZE;
+          const camLerp = 1 - Math.exp(-11 * dt);
+          camera.x += (px - camera.x) * camLerp;
+          camera.y += (py - camera.y) * camLerp;
+
+          const baseScale = Math.max(0.75, Math.min(1.28, Math.min(viewW, viewH) / 720));
+          const pct = (player.territoryCount / TOTAL_CELLS) * 100;
+          const growthZoom = 1 / (1 + Math.min(0.45, pct * 0.014));
+          const targetZoom = baseScale * growthZoom;
+          camera.zoom += (targetZoom - camera.zoom) * (1 - Math.exp(-3.5 * dt));
+        }
+
+        // Screen shake decay
+        if (screenShake > 0.1) {
+          camera.shakeX = (Math.random() * 2 - 1) * screenShake;
+          camera.shakeY = (Math.random() * 2 - 1) * screenShake;
+          screenShake *= Math.pow(0.002, dt);
+        } else {
+          screenShake = 0;
+          camera.shakeX = 0;
+          camera.shakeY = 0;
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Rendering Engine (60fps HTML5 Canvas + Mini-Map)
+      --------------------------------------------------------------- */
+      function renderWorld(now) {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Outer void background
+        ctx.fillStyle = '#090A0F';
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Apply camera transform
+        ctx.translate(viewW / 2 + camera.shakeX, viewH / 2 + camera.shakeY);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(-camera.x, -camera.y);
+
+        // Visible world bounds for culling
+        const halfW = (viewW / 2) / camera.zoom + 60;
+        const halfH = (viewH / 2) / camera.zoom + 60;
+        const visLeft = Math.max(0, camera.x - halfW);
+        const visTop = Math.max(0, camera.y - halfH);
+        const visRight = Math.min(WORLD_SIZE, camera.x + halfW);
+        const visBottom = Math.min(WORLD_SIZE, camera.y + halfH);
+
+        // Arena slate background
+        ctx.fillStyle = '#0E1016';
+        ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+        // Subtle square + diagonal isometric grid lines inside visible viewport
+        if (visRight > visLeft && visBottom > visTop) {
+          const startGridX = Math.floor(visLeft / CELL_SIZE) * CELL_SIZE;
+          const startGridY = Math.floor(visTop / CELL_SIZE) * CELL_SIZE;
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = startGridX; x <= visRight; x += CELL_SIZE) {
+            ctx.moveTo(x, visTop);
+            ctx.lineTo(x, visBottom);
+          }
+          for (let y = startGridY; y <= visBottom; y += CELL_SIZE) {
+            ctx.moveTo(visLeft, y);
+            ctx.lineTo(visRight, y);
+          }
+          ctx.stroke();
+
+          // Subtle major sector grid lines every 5 cells (100px)
+          const majorStep = CELL_SIZE * 5;
+          const startMajX = Math.floor(visLeft / majorStep) * majorStep;
+          const startMajY = Math.floor(visTop / majorStep) * majorStep;
+          ctx.strokeStyle = 'rgba(115, 87, 255, 0.08)';
+          ctx.beginPath();
+          for (let x = startMajX; x <= visRight; x += majorStep) {
+            ctx.moveTo(x, visTop);
+            ctx.lineTo(x, visBottom);
+          }
+          for (let y = startMajY; y <= visBottom; y += majorStep) {
+            ctx.moveTo(visLeft, y);
+            ctx.lineTo(visRight, y);
+          }
+          ctx.stroke();
+        }
+
+        // Draw cached 3D territory slabs (single clipped drawImage!)
+        if (visRight > visLeft && visBottom > visTop) {
+          const sx = Math.floor(visLeft);
+          const sy = Math.floor(visTop);
+          const sw = Math.ceil(visRight - sx);
+          const sh = Math.ceil(visBottom - sy);
+          if (sw > 0 && sh > 0) {
+            ctx.drawImage(territoryCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
+          }
+        }
+
+        // Capture flashes
+        for (const flash of captureFlashes) {
+          const alpha = (1 - flash.life / flash.maxLife) * 0.55;
+          ctx.fillStyle = flash.color;
+          ctx.globalAlpha = alpha;
+          for (let i = 0; i < flash.cells.length; i++) {
+            const idx = flash.cells[i];
+            const gx = idx % GRID_SIZE;
+            const gy = (idx - gx) / GRID_SIZE;
+            const wx = gx * CELL_SIZE;
+            const wy = gy * CELL_SIZE;
+            if (wx + CELL_SIZE >= visLeft && wx <= visRight && wy + CELL_SIZE >= visTop && wy <= visBottom) {
+              ctx.fillRect(wx, wy, CELL_SIZE, CELL_SIZE);
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Active paper trails (continuous glowing ribbon up to moving head)
+        for (const ent of entities) {
+          if (!ent.alive || ent.trail.length === 0) continue;
+
+          ctx.fillStyle = ent.skin.trail;
+          for (let i = 0; i < ent.trail.length; i++) {
+            const idx = ent.trail[i];
+            const gx = idx % GRID_SIZE;
+            const gy = (idx - gx) / GRID_SIZE;
+            const wx = gx * CELL_SIZE;
+            const wy = gy * CELL_SIZE;
+            if (wx + CELL_SIZE >= visLeft && wx <= visRight && wy + CELL_SIZE >= visTop && wy <= visBottom) {
+              ctx.fillRect(wx + 2, wy + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+            }
+          }
+
+          // Smooth bridge from current cell center to interpolated head
+          const hx = (ent.cellX + 0.5 + DX[ent.dir] * ent.moveProgress) * CELL_SIZE;
+          const hy = (ent.cellY + 0.5 + DY[ent.dir] * ent.moveProgress) * CELL_SIZE;
+          const cx = (ent.cellX + 0.5) * CELL_SIZE;
+          const cy = (ent.cellY + 0.5) * CELL_SIZE;
+          const minBx = Math.min(cx, hx) - (CELL_SIZE - 4) / 2;
+          const minBy = Math.min(cy, hy) - (CELL_SIZE - 4) / 2;
+          const bw = Math.abs(hx - cx) + CELL_SIZE - 4;
+          const bh = Math.abs(hy - cy) + CELL_SIZE - 4;
+          ctx.fillRect(minBx, minBy, bw, bh);
+
+          // Inner glowing spine along trail
+          ctx.strokeStyle = ent.skin.trailGlow;
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          for (let i = 0; i < ent.trail.length; i++) {
+            const idx = ent.trail[i];
+            const gx = idx % GRID_SIZE;
+            const gy = (idx - gx) / GRID_SIZE;
+            const px = (gx + 0.5) * CELL_SIZE;
+            const py = (gy + 0.5) * CELL_SIZE;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Shockwave rings
+        for (const sw of shockwaves) {
+          const alpha = 1 - sw.life / sw.maxLife;
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = alpha * 0.75;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Particles
+        for (const p of particles) {
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // Glowing Arena Danger Border Wall
+        const pulse = 0.75 + 0.25 * Math.sin(now * 0.005);
+        ctx.save();
+        ctx.strokeStyle = '#FF3B5C';
+        ctx.lineWidth = 6;
+        ctx.shadowColor = '#FF3B5C';
+        ctx.shadowBlur = 18 * pulse;
+        ctx.strokeRect(-3, -3, WORLD_SIZE + 6, WORLD_SIZE + 6);
+        ctx.restore();
+
+        // Find current #1 leader for subtle crown marker
+        let leaderId = -1;
+        let maxTerr = 0;
+        for (const ent of entities) {
+          if (ent.alive && ent.territoryCount > maxTerr) {
+            maxTerr = ent.territoryCount;
+            leaderId = ent.id;
+          }
+        }
+
+        // Sort alive entities by Y so 3D blocks overlap naturally back-to-front
+        const aliveEnts = entities.filter(e => e.alive);
+        aliveEnts.sort((a, b) => (a.cellY + DY[a.dir] * a.moveProgress) - (b.cellY + DY[b.dir] * b.moveProgress));
+
+        for (const ent of aliveEnts) {
+          const wx = (ent.cellX + 0.5 + DX[ent.dir] * ent.moveProgress) * CELL_SIZE;
+          const wy = (ent.cellY + 0.5 + DY[ent.dir] * ent.moveProgress) * CELL_SIZE;
+          if (wx < visLeft - 40 || wx > visRight + 40 || wy < visTop - 40 || wy > visBottom + 40) {
+            continue;
+          }
+
+          const size = CELL_SIZE + 2;
+          const half = size / 2;
+          const extrude = 7;
+
+          // Ground drop shadow
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+          ctx.fillRect(wx - half + 2, wy - half + 5, size, size + extrude - 1);
+
+          // 3D extruded bevel base
+          ctx.fillStyle = ent.skin.bevel;
+          ctx.fillRect(wx - half, wy - half + 2, size, size + extrude - 4);
+
+          // Raised top face
+          const topY = wy - half - 4;
+          ctx.fillStyle = ent.skin.core;
+          ctx.fillRect(wx - half, topY, size, size);
+
+          // Crisp highlight rim
+          ctx.strokeStyle = ent.skin.highlight;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(wx - half + 0.75, topY + 0.75, size - 1.5, size - 1.5);
+
+          // Directional chevron / eyes
+          const dirX = DX[ent.dir];
+          const dirY = DY[ent.dir];
+          const centerY = topY + half;
+          ctx.fillStyle = '#0E1016';
+
+          // Two crisp directional eyes offset forward
+          const perpX = -dirY;
+          const perpY = dirX;
+          const eyeFwd = 4;
+          const eyeSpread = 4.2;
+          const e1x = wx + dirX * eyeFwd + perpX * eyeSpread;
+          const e1y = centerY + dirY * eyeFwd + perpY * eyeSpread;
+          const e2x = wx + dirX * eyeFwd - perpX * eyeSpread;
+          const e2y = centerY + dirY * eyeFwd - perpY * eyeSpread;
+
+          ctx.beginPath();
+          ctx.arc(e1x, e1y, 2.2, 0, Math.PI * 2);
+          ctx.arc(e2x, e2y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Nameplate above block
+          ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          const label = (ent.id === leaderId ? '★ ' : '') + ent.name;
+          ctx.fillStyle = 'rgba(9, 11, 16, 0.85)';
+          ctx.fillText(label, wx + 1, topY - 6);
+          ctx.fillStyle = ent.isPlayer ? '#B8FF36' : '#F3F5FA';
+          ctx.fillText(label, wx, topY - 7);
+        }
+
+        // Floating score / kill popups
+        for (const ft of floatingTexts) {
+          const alpha = 1 - ft.life / ft.maxLife;
+          ctx.globalAlpha = alpha;
+          ctx.font = '800 15px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(9, 11, 16, 0.9)';
+          ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+
+        // Virtual Floating Joystick overlay (screen space)
+        if (joystick.active) {
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          // Outer ring
+          ctx.beginPath();
+          ctx.arc(joystick.originX, joystick.originY, 44, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(20, 23, 34, 0.42)';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(115, 87, 255, 0.7)';
+          ctx.stroke();
+
+          // Knob clamped within radius
+          const dx = joystick.currX - joystick.originX;
+          const dy = joystick.currY - joystick.originY;
+          const dist = Math.hypot(dx, dy);
+          const maxR = 30;
+          const kx = dist > maxR ? joystick.originX + (dx / dist) * maxR : joystick.currX;
+          const ky = dist > maxR ? joystick.originY + (dy / dist) * maxR : joystick.currY;
+
+          ctx.beginPath();
+          ctx.arc(kx, ky, 18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(184, 255, 54, 0.85)';
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      function renderMinimap() {
+        const data = mmImageData.data;
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const p = i * 4;
+          const tOwner = trailGrid[i];
+          const terrOwner = territoryGrid[i];
+
+          if (terrOwner > 0) {
+            const ent = entityById.get(terrOwner);
+            if (ent) {
+              data[p] = ent.skin.rgbTerritory[0];
+              data[p + 1] = ent.skin.rgbTerritory[1];
+              data[p + 2] = ent.skin.rgbTerritory[2];
+              data[p + 3] = 225;
+              continue;
+            }
+          }
+
+          if (tOwner > 0) {
+            const ent = entityById.get(tOwner);
+            if (ent) {
+              data[p] = ent.skin.rgbCore[0];
+              data[p + 1] = ent.skin.rgbCore[1];
+              data[p + 2] = ent.skin.rgbCore[2];
+              data[p + 3] = 135;
+              continue;
+            }
+          }
+
+          data[p] = 14;
+          data[p + 1] = 16;
+          data[p + 2] = 22;
+          data[p + 3] = 255;
+        }
+
+        mmBufferCtx.putImageData(mmImageData, 0, 0);
+
+        const mmW = minimapCanvas.width;
+        const mmH = minimapCanvas.height;
+        minimapCtx.clearRect(0, 0, mmW, mmH);
+        minimapCtx.imageSmoothingEnabled = false;
+        minimapCtx.drawImage(mmBufferCanvas, 0, 0, mmW, mmH);
+
+        const scaleX = mmW / GRID_SIZE;
+        const scaleY = mmH / GRID_SIZE;
+
+        // Draw alive bot dots
+        for (const ent of entities) {
+          if (!ent.alive || ent.isPlayer) continue;
+          const mx = (ent.cellX + 0.5) * scaleX;
+          const my = (ent.cellY + 0.5) * scaleY;
+          minimapCtx.fillStyle = '#FFFFFF';
+          minimapCtx.beginPath();
+          minimapCtx.arc(mx, my, 2.2, 0, Math.PI * 2);
+          minimapCtx.fill();
+        }
+
+        // Highlight player marker on top
+        if (player && player.alive) {
+          const px = (player.cellX + 0.5 + DX[player.dir] * player.moveProgress) * scaleX;
+          const py = (player.cellY + 0.5 + DY[player.dir] * player.moveProgress) * scaleY;
+          minimapCtx.fillStyle = '#B8FF36';
+          minimapCtx.beginPath();
+          minimapCtx.arc(px, py, 3.8, 0, Math.PI * 2);
+          minimapCtx.fill();
+          minimapCtx.strokeStyle = '#0E1016';
+          minimapCtx.lineWidth = 1.5;
+          minimapCtx.stroke();
+        }
+      }
+
+      function updateHUD() {
+        if (!player) return;
+        const pct = (player.territoryCount / TOTAL_CELLS) * 100;
+        hudTerritoryEl.textContent = pct.toFixed(1) + '%';
+        hudKillsEl.textContent = String(player.kills);
+        hudBestEl.textContent = Math.max(bestAreaPct, player.peakPct).toFixed(1) + '%';
+
+        // Leaderboard Top 5
+        const ranked = entities
+          .filter(e => e.alive)
+          .sort((a, b) => b.territoryCount - a.territoryCount);
+
+        leaderboardListEl.innerHTML = '';
+        const topCount = Math.min(5, ranked.length);
+        let playerShown = false;
+
+        for (let i = 0; i < topCount; i++) {
+          const ent = ranked[i];
+          if (ent.isPlayer) playerShown = true;
+          leaderboardListEl.appendChild(createLeaderboardRow(i + 1, ent));
+        }
+
+        if (!playerShown && player.alive) {
+          const pRank = ranked.findIndex(e => e.isPlayer) + 1;
+          if (pRank > 0) {
+            const div = document.createElement('div');
+            div.className = 'lb-divider';
+            leaderboardListEl.appendChild(div);
+            leaderboardListEl.appendChild(createLeaderboardRow(pRank, player));
+          }
+        }
+
+        renderMinimap();
+      }
+
+      function createLeaderboardRow(rank, ent) {
+        const row = document.createElement('div');
+        row.className = 'lb-row' + (ent.isPlayer ? ' is-player' : '');
+
+        const rSpan = document.createElement('span');
+        rSpan.className = 'lb-rank tabular';
+        rSpan.textContent = String(rank);
+
+        const sw = document.createElement('span');
+        sw.className = 'lb-swatch';
+        sw.style.background = ent.skin.core;
+
+        const name = document.createElement('span');
+        name.className = 'lb-name';
+        name.textContent = ent.name;
+
+        const pct = document.createElement('span');
+        pct.className = 'lb-pct tabular';
+        pct.textContent = ((ent.territoryCount / TOTAL_CELLS) * 100).toFixed(1) + '%';
+
+        row.appendChild(rSpan);
+        row.appendChild(sw);
+        row.appendChild(name);
+        row.appendChild(pct);
+        return row;
+      }
+
+      /* ---------------------------------------------------------------
+         Match Lifecycle (Start, Pause, Revive, Game Over)
+      --------------------------------------------------------------- */
+      function resetWorld() {
+        territoryGrid.fill(0);
+        trailGrid.fill(0);
+        tCtx.clearRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+        entities = [];
+        entityById.clear();
+        nextEntityId = 1;
+        botRespawnTimers = [];
+        particles = [];
+        shockwaves = [];
+        captureFlashes = [];
+        floatingTexts = [];
+        toastFeedEl.innerHTML = '';
+        screenShake = 0;
+        runElapsedSec = 0;
+        usedReviveThisRun = false;
+      }
+
+      function startNewMatch() {
+        SoundEngine.unlock();
+        resetWorld();
+
+        const rawName = playerNameInput.value.trim();
+        const playerName = rawName || 'Player';
+        localStorage.setItem(STORAGE_NAME, rawName);
+
+        const playerSkin = getSelectedPlayerSkin();
+        player = spawnEntity({
+          name: playerName,
+          isPlayer: true,
+          skin: playerSkin,
+          baseRadius: 2
+        });
+
+        // Populate arena with 9 smart AI bots
+        for (let i = 0; i < BOT_COUNT; i++) {
+          const name = BOT_NAMES[(botNameCursor++) % BOT_NAMES.length];
+          spawnEntity({
+            name,
+            isPlayer: false,
+            skin: pickBotSkin(playerSkin.id),
+            baseRadius: 2
+          });
+        }
+
+        // Snap camera immediately to player spawn
+        camera.x = (player.cellX + 0.5) * CELL_SIZE;
+        camera.y = (player.cellY + 0.5) * CELL_SIZE;
+        camera.zoom = Math.max(0.75, Math.min(1.28, Math.min(viewW, viewH) / 720));
+
+        startOverlay.classList.remove('active');
+        pauseOverlay.classList.remove('active');
+        gameOverOverlay.classList.remove('active');
+        hudEl.classList.add('active');
+        gameState = 'PLAYING';
+
+        SoundEngine.playStart();
+        updateHUD();
+      }
+
+      function revivePlayerWithDoubleBase() {
+        if (!player) return;
+        SoundEngine.unlock();
+        usedReviveThisRun = true;
+
+        const prevKills = player.kills;
+        const prevPeak = player.peakPct;
+        const playerName = player.name;
+        const playerSkin = player.skin;
+
+        // Spawn fresh player entity with 2x radius starting base (radius 3 => 29 cells vs 13)
+        player = spawnEntity({
+          name: playerName,
+          isPlayer: true,
+          skin: playerSkin,
+          baseRadius: 3,
+          carryKills: prevKills,
+          carryPeakPct: prevPeak
+        });
+
+        camera.x = (player.cellX + 0.5) * CELL_SIZE;
+        camera.y = (player.cellY + 0.5) * CELL_SIZE;
+
+        gameOverOverlay.classList.remove('active');
+        hudEl.classList.add('active');
+        gameState = 'PLAYING';
+
+        SoundEngine.playStart();
+        showToast('Revived with 2x Starting Base!', 'capture');
+        updateHUD();
+      }
+
+      function triggerGameOver(reasonText) {
+        gameState = 'GAMEOVER';
+        hudEl.classList.remove('active');
+        joystick.active = false;
+
+        const peak = player ? player.peakPct : 0;
+        const kills = player ? player.kills : 0;
+
+        let isNewRecord = false;
+        if (peak > bestAreaPct) {
+          bestAreaPct = peak;
+          localStorage.setItem(STORAGE_BEST_AREA, bestAreaPct.toFixed(2));
+          isNewRecord = true;
+        }
+        if (kills > bestKills) {
+          bestKills = kills;
+          localStorage.setItem(STORAGE_BEST_KILLS, String(bestKills));
+        }
+        updateStartRecordDisplay();
+
+        deathReasonText.textContent = reasonText || 'Eliminated';
+        goPeakArea.textContent = peak.toFixed(1) + '%';
+        goKills.textContent = String(kills);
+
+        const mins = Math.floor(runElapsedSec / 60);
+        const secs = Math.floor(runElapsedSec % 60);
+        goTime.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+        goBestArea.textContent = bestAreaPct.toFixed(1) + '%';
+
+        newRecordNote.classList.toggle('visible', isNewRecord);
+        reviveBtn.style.display = usedReviveThisRun ? 'none' : 'inline-flex';
+        gameOverOverlay.classList.add('active');
+      }
+
+      function togglePause() {
+        if (gameState === 'PLAYING') {
+          gameState = 'PAUSED';
+          joystick.active = false;
+          pauseOverlay.classList.add('active');
+        } else if (gameState === 'PAUSED') {
+          gameState = 'PLAYING';
+          pauseOverlay.classList.remove('active');
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Input Handlers (Keyboard + Touch Floating Joystick / Swipe)
+      --------------------------------------------------------------- */
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === playerNameInput) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            startNewMatch();
+          }
+          return;
+        }
+
+        if (gameState === 'PLAYING') {
+          switch (e.key) {
+            case 'ArrowRight':
+            case 'd':
+            case 'D':
+              e.preventDefault();
+              queuePlayerTurn(0);
+              break;
+            case 'ArrowDown':
+            case 's':
+            case 'S':
+              e.preventDefault();
+              queuePlayerTurn(1);
+              break;
+            case 'ArrowLeft':
+            case 'a':
+            case 'A':
+              e.preventDefault();
+              queuePlayerTurn(2);
+              break;
+            case 'ArrowUp':
+            case 'w':
+            case 'W':
+              e.preventDefault();
+              queuePlayerTurn(3);
+              break;
+            case 'p':
+            case 'P':
+            case 'Escape':
+              e.preventDefault();
+              togglePause();
+              break;
+          }
+        } else if (gameState === 'PAUSED') {
+          if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+            e.preventDefault();
+            togglePause();
+          }
+        }
+      });
+
+      function handleJoystickMove(x, y) {
+        joystick.currX = x;
+        joystick.currY = y;
+        const dx = x - joystick.originX;
+        const dy = y - joystick.originY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist >= 16) {
+          let dir;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            dir = dx > 0 ? 0 : 2;
+          } else {
+            dir = dy > 0 ? 1 : 3;
+          }
+          if (dir !== joystick.lastDir) {
+            joystick.lastDir = dir;
+            queuePlayerTurn(dir);
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (gameState !== 'PLAYING') return;
+        SoundEngine.unlock();
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        joystick.active = true;
+        joystick.pointerId = e.pointerId;
+        joystick.originX = e.clientX;
+        joystick.originY = e.clientY;
+        joystick.currX = e.clientX;
+        joystick.currY = e.clientY;
+        joystick.lastDir = -1;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!joystick.active || e.pointerId !== joystick.pointerId) return;
+        handleJoystickMove(e.clientX, e.clientY);
+      });
+
+      function endJoystick(e) {
+        if (!joystick.active || e.pointerId !== joystick.pointerId) return;
+        joystick.active = false;
+        joystick.pointerId = null;
+        joystick.lastDir = -1;
+      }
+
+      canvas.addEventListener('pointerup', endJoystick);
+      canvas.addEventListener('pointercancel', endJoystick);
+
+      /* ---------------------------------------------------------------
+         Button Bindings & Viewport Resize
+      --------------------------------------------------------------- */
+      playBtn.addEventListener('click', startNewMatch);
+      resumeBtn.addEventListener('click', togglePause);
+      pauseBtn.addEventListener('click', togglePause);
+
+      muteBtn.addEventListener('click', () => {
+        SoundEngine.unlock();
+        SoundEngine.toggleMute();
+        syncSoundIcon();
+      });
+
+      quitBtn.addEventListener('click', () => {
+        pauseOverlay.classList.remove('active');
+        hudEl.classList.remove('active');
+        gameState = 'MENU';
+        updateStartRecordDisplay();
+        startOverlay.classList.add('active');
+      });
+
+      playAgainBtn.addEventListener('click', () => {
+        window.GameAds.showInterstitial(() => {
+          startNewMatch();
+        });
+      });
+
+      reviveBtn.addEventListener('click', () => {
+        window.GameAds.showRewarded(() => {
+          revivePlayerWithDoubleBase();
+        });
+      });
+
+      menuBtn.addEventListener('click', () => {
+        gameOverOverlay.classList.remove('active');
+        gameState = 'MENU';
+        updateStartRecordDisplay();
+        startOverlay.classList.add('active');
+      });
+
+      function handleResize() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+      }
+
+      window.addEventListener('resize', handleResize);
+
+      /* ---------------------------------------------------------------
+         Background Demo Loop on Start Screen & Main 60fps Loop
+      --------------------------------------------------------------- */
+      function initPreviewArena() {
+        resetWorld();
+        for (let i = 0; i < 6; i++) {
+          spawnEntity({
+            name: BOT_NAMES[i],
+            isPlayer: false,
+            skin: ALL_SKINS[i % ALL_SKINS.length],
+            baseRadius: 2
+          });
+        }
+        camera.x = WORLD_SIZE / 2;
+        camera.y = WORLD_SIZE / 2;
+        camera.zoom = 0.72;
+      }
+
+      function mainLoop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        if (gameState === 'PLAYING') {
+          updateSimulation(dt);
+          hudUpdateAccum += dt;
+          if (hudUpdateAccum >= 0.1) {
+            hudUpdateAccum = 0;
+            updateHUD();
+          }
+        } else if (gameState === 'MENU') {
+          // Gentle live attract-mode bots moving in the background behind the start modal
+          updateSimulation(dt * 0.75);
+          camera.x = WORLD_SIZE / 2 + Math.cos(now * 0.00018) * 320;
+          camera.y = WORLD_SIZE / 2 + Math.sin(now * 0.00014) * 320;
+          camera.zoom = 0.78;
+        }
+
+        renderWorld(now);
+        requestAnimationFrame(mainLoop);
+      }
+
+      // Initialize app
+      handleResize();
+      syncSoundIcon();
+      renderSkinSelector();
+      updateStartRecordDisplay();
+      initPreviewArena();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>
