@@ -1,6 +1,6 @@
 /**
  * Gravity Games — تعزيز تفاعلي لصفحات التصنيفات والوسوم
- * gravitygamez.fun
+ * arabic.gravitygamez.fun
  */
 
 document.addEventListener("DOMContentLoaded", () => {

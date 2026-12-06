@@ -1,6 +1,6 @@
 /**
  * Gravity Games — المنطق الأساسي للتطبيق
- * gravitygamez.fun
+ * arabic.gravitygamez.fun
  * حالة localStorage بدون تسجيل، مستويات XP، الإنجازات، التحدي اليومي، السلسلة اليومية والمؤثرات الصوتية
  */
 

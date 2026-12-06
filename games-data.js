@@ -1,6 +1,6 @@
 /**
  * Gravity Games — سجل الألعاب المركزي
- * gravitygamez.fun
+ * arabic.gravitygamez.fun
  * مخزن بيانات JavaScript خالص
  */
 

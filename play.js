@@ -1,6 +1,6 @@
 /**
  * Gravity Games — منطق صفحة اللعب المخصصة
- * gravitygamez.fun
+ * arabic.gravitygamez.fun
  */
 
 const CONTROL_KEY_LABELS = {

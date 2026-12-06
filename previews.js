@@ -1,6 +1,6 @@
 /**
  * Gravity Games — محرك المعاينات المتحركة ونافذة المعاينة السريعة
- * gravitygamez.fun
+ * arabic.gravitygamez.fun
  */
 (function () {
   const MAX_ACTIVE = 2;

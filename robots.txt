@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gravitygamez.fun/sitemap.xml
+Sitemap: https://arabic.gravitygamez.fun/sitemap.xml

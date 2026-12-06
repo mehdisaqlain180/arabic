@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SITE_ORIGIN = 'https://gravitygamez.fun';
+export const SITE_ORIGIN = 'https://arabic.gravitygamez.fun';
 
 function loadBrowserRegistry(filePath) {
   const code = fs.readFileSync(filePath, 'utf8');
@@ -165,7 +165,7 @@ function renderSiteFooter() {
           <img src="/logo.png" alt="ألعاب جرافيتي" class="footer-logo-img">
         </a>
         <p class="footer-desc">
-          تقدم منصة ألعاب جرافيتي (gravitygamez.fun) ألعاب متصفح HTML5 مجانية وفورية مصممة للهاتف والكمبيوتر دون تنزيل أو تسجيل دخول.
+          تقدم منصة ألعاب جرافيتي (arabic.gravitygamez.fun) ألعاب متصفح HTML5 مجانية وفورية مصممة للهاتف والكمبيوتر دون تنزيل أو تسجيل دخول.
         </p>
       </div>
 
@@ -208,7 +208,7 @@ function renderSiteFooter() {
     </div>
 
     <div class="footer-bottom">
-      <span>&copy; 2026 ألعاب جرافيتي (gravitygamez.fun). جميع الحقوق محفوظة.</span>
+      <span>&copy; 2026 ألعاب جرافيتي (arabic.gravitygamez.fun). جميع الحقوق محفوظة.</span>
     </div>
   </footer>`;
 }

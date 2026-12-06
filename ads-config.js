@@ -1,6 +1,6 @@
 /**
  * Gravity Games - Google AdSense Ready Placement Architecture
- * gravitygamez.fun
+ * arabic.gravitygamez.fun
  * Zero-CLS, Policy-Compliant Plug-and-Play Ad Configuration
  */
 

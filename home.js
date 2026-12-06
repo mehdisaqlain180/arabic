@@ -1,6 +1,6 @@
 /**
  * Gravity Games — المنطق التفاعلي للصفحة الرئيسية
- * gravitygamez.fun
+ * arabic.gravitygamez.fun
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -476,9 +476,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (homeGuidesGrid && window.BLOG_ARTICLES) {
       const priorityIds = [
+        "play-games-in-english-gravitygamez",
         "online-games-for-free",
-        "free-browser-games-like-minecraft",
-        "dont-trust-the-floor-guide"
+        "free-browser-games-like-minecraft"
       ];
       const guides = priorityIds
         .map(id => window.BLOG_ARTICLES.find(a => a.id === id))
@@ -793,15 +793,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (btnHomeCopyShare) {
     btnHomeCopyShare.addEventListener("click", () => {
       if (window.ArcadeAudio) ArcadeAudio.playClick();
-      const shareUrl = "https://gravitygamez.fun/";
+      const shareUrl = "https://arabic.gravitygamez.fun/";
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(() => {
           showToast("تم نسخ رابط البوابة إلى الحافظة", "copy");
         }).catch(() => {
-          showToast("شارك الموقع: gravitygamez.fun", "info");
+          showToast("شارك الموقع: arabic.gravitygamez.fun", "info");
         });
       } else {
-        showToast("شارك الموقع: gravitygamez.fun", "info");
+        showToast("شارك الموقع: arabic.gravitygamez.fun", "info");
       }
     });
   }
