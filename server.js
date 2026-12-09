@@ -125,6 +125,11 @@ app.get(['/article', '/article.html'], (req, res) => {
   res.send(html);
 });
 
+app.get(['/best-free-steam-games-low-end-pc', '/best-free-steam-games-low-end-pc/', '/best-free-steam-games-low-end-pc.html'], (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'best-free-steam-games-low-end-pc.html'));
+});
+
 app.use(
   express.static(__dirname, {
     extensions: ['html'],

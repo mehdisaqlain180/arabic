@@ -476,9 +476,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (homeGuidesGrid && window.BLOG_ARTICLES) {
       const priorityIds = [
+        "best-free-steam-games-low-end-pc",
         "play-games-in-english-gravitygamez",
-        "online-games-for-free",
-        "free-browser-games-like-minecraft"
+        "online-games-for-free"
       ];
       const guides = priorityIds
         .map(id => window.BLOG_ARTICLES.find(a => a.id === id))
