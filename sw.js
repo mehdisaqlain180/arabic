@@ -34,7 +34,9 @@ const ASSET_REWRITES = {
   '/assets/index-A_vNoe2W.js': '/vector-flip/assets/index-A_vNoe2W.js',
   '/assets/index-B7YF1nYG.css': '/vector-flip/assets/index-B7YF1nYG.css',
   '/assets/index-BoJum0Y1.js': '/carrom-club/assets/index-BoJum0Y1.js',
-  '/assets/index-DT_70iej.css': '/carrom-club/assets/index-DT_70iej.css'
+  '/assets/index-DT_70iej.css': '/carrom-club/assets/index-DT_70iej.css',
+  '/assets/index-C94dfr8X.js': '/world-club-arcade-football/assets/index-C94dfr8X.js',
+  '/assets/index-DyJqCL9a.css': '/world-club-arcade-football/assets/index-DyJqCL9a.css'
 };
 
 self.addEventListener('install', (event) => {

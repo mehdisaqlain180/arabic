@@ -49,7 +49,7 @@ const ACHIEVEMENTS_CATALOG = [
   {
     id: "catalog-master",
     title: "سيّد المكتبة",
-    description: "شغّل جميع الألعاب الـ 26 في ألعاب جرافيتي.",
+    description: "شغّل جميع الألعاب الـ 27 في ألعاب جرافيتي.",
     xp: 100,
     icon: "crown",
     check: (ctx) => ctx.exploredCount >= ctx.totalGames

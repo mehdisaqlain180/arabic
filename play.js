@@ -42,7 +42,8 @@ const CONTROL_KEY_LABELS = {
   slice: "التقطيع",
   combos: "الكومبو",
   place: "الوضع",
-  difficulty: "الصعوبة"
+  difficulty: "الصعوبة",
+  pass: "التمرير"
 };
 
 document.addEventListener("DOMContentLoaded", () => {
